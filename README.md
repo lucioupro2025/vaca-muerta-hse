@@ -20,7 +20,21 @@ Todo corre **en un solo proyecto desplegado en Vercel**: Next.js para la UI y un
 - Calcula un **score de riesgo (0–100)** y su nivel: bajo / medio / alto / crítico.
 - Genera **hallazgos** con descripción, acción recomendada y referencia normativa.
 - Redacta el resumen y las acciones con **LLM** (opcional) o con plantillas (**mock**).
-- Expone todo por API y lo muestra en una **UI web** tipo consola de inspección.
+- Expone todo por API y lo muestra en una **consola industrial** (estética SCADA) con feed HUD.
+
+## Interfaz (consola industrial)
+
+La UI está pensada como una consola de control room (SCADA), no como un dashboard genérico:
+
+- **Franja de peligro** y **barra de estado**: `SYS`, `MODE` (MOCK/LLM), `TC` (reloj UTC en vivo) y `REC`.
+- **Manifiesto de activos** (izquierda): lista numerada de escenarios; el activo elegido se marca con barra amarilla.
+- **Feed CAM · DRON/ROBOT**: HUD con `REC`, canal `CH-01 EO/IR`, timecode, cruceta, esquinas de encuadre, grano/scanlines y haz de escaneo durante el análisis.
+- **Cajas de detección** sobre el frame: color y etiqueta según severidad, con % de confianza.
+- **Reporte HSE**: riesgo con medidor segmentado y secciones `01 Detecciones`, `02 Hallazgos`, `03 Acciones`.
+
+> El feed es **simulado** para la demo (marcado `SIM`): la escena es CSS y las cajas se ubican en posiciones fijas. Con visión real se dibujan usando `bbox`.
+
+> Video de demo (`public/feed/refinery.mp4`): clip libre de Mixkit, usado solo como muestra. Podés cargar tu propio video desde la UI sin subirlo al servidor.
 
 ## Arquitectura
 
@@ -183,9 +197,9 @@ No se necesita VPS, Docker ni servidor propio para esta versión.
 
 ## Demo (3 minutos)
 
-1. Elegí un escenario (ej. fuga de gas en wellhead) y mostrá el feed de inspección.
-2. Ejecutá la inspección: aparecen detecciones con confianza, severidad y evidencia.
-3. Mostrá el riesgo calculado, los hallazgos con acción y referencia normativa.
+1. Elegí un escenario (ej. fuga de gas en wellhead) y mostrá el feed con su HUD (REC, timecode, cruceta).
+2. Ejecutá la inspección: haz de escaneo y, al terminar, cajas de detección sobre el frame.
+3. Mostrá el riesgo calculado (medidor), los hallazgos con acción y referencia normativa.
 4. Cerrá con el impacto: prioriza el trabajo de HSE y reduce exposición del personal.
 
 ## Solución de problemas
@@ -202,8 +216,11 @@ No se necesita VPS, Docker ni servidor propio para esta versión.
 
 `backend/hse/inspector.py` devuelve hoy las detecciones del escenario (simuladas).
 Para usar un modelo real: cargá un YOLO entrenado (EPP, gas, corrosión, derrames) y reemplazá
-`detect()` para que devuelva objetos `Detection` a partir de la imagen. Para modelos pesados conviene
-mover solo el backend a un VPS; el resto del pipeline no cambia.
+`detect()` para que devuelva objetos `Detection` a partir de la imagen, completando `bbox`.
+
+En el front (`app/page.js`), hoy las cajas usan posiciones fijas (`BOX_POSITIONS`). Con visión real,
+dibujalas con `detection.bbox` (coordenadas relativas al frame). Para modelos pesados conviene mover
+solo el backend a un VPS; el resto del pipeline no cambia.
 
 ## Próximos pasos sugeridos
 

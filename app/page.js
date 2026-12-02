@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '';
 
@@ -25,6 +25,9 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [clock, setClock] = useState('');
+  const [videoUrl, setVideoUrl] = useState('/feed/refinery.mp4');
+  const [objectUrl, setObjectUrl] = useState(null);
+  const inputRef = useRef(null);
 
   useEffect(() => {
     const tick = () => {
@@ -35,6 +38,12 @@ export default function Home() {
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [objectUrl]);
 
   useEffect(() => {
     fetch(`${API}/api/scenarios`)
@@ -67,6 +76,21 @@ export default function Home() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function handleVideo(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    const url = URL.createObjectURL(file);
+    setObjectUrl(url);
+    setVideoUrl(url);
+  }
+
+  function loadDemoVideo() {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    setObjectUrl(null);
+    setVideoUrl('/feed/refinery.mp4');
   }
 
   const mode = report ? (report.generated_by === 'llm' ? 'LLM' : 'MOCK') : '---';
@@ -154,6 +178,17 @@ export default function Home() {
 
               <div className={loading ? 'feed live' : 'feed'}>
                 <div className="feed-scene" />
+                {videoUrl && (
+                  <video
+                    className="feed-video"
+                    src={videoUrl}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    onError={() => setVideoUrl('')}
+                  />
+                )}
                 <div className="feed-grain" />
                 <div className="feed-scanlines" />
                 <div className="feed-vignette" />
@@ -213,6 +248,23 @@ export default function Home() {
                   <span className="ro-v">{selected.location}</span>
                 </div>
                 <p className="ro-desc">{selected.description}</p>
+              </div>
+
+              <div className="feed-tools">
+                <input
+                  ref={inputRef}
+                  type="file"
+                  accept="video/*"
+                  onChange={handleVideo}
+                  hidden
+                />
+                <button type="button" className="tool" onClick={() => inputRef.current && inputRef.current.click()}>
+                  CARGAR VIDEO
+                </button>
+                <button type="button" className="tool tool-ghost" onClick={loadDemoVideo}>
+                  VIDEO DEMO
+                </button>
+                <span className="tool-note">Se reproduce local · no se sube al servidor</span>
               </div>
             </div>
           )}

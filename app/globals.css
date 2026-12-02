@@ -360,15 +360,27 @@ h1 {
 .feed-scene {
   position: absolute;
   inset: 0;
+  z-index: 0;
   background:
     radial-gradient(90% 70% at 72% 18%, rgba(242, 183, 5, 0.1), transparent 55%),
     radial-gradient(70% 60% at 22% 78%, rgba(111, 179, 201, 0.07), transparent 60%),
     linear-gradient(180deg, #0c1116 0%, #080b0f 55%, #05070a 100%);
 }
 
+.feed-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  filter: contrast(1.06) saturate(0.92) brightness(0.86);
+}
+
 .feed-grain {
   position: absolute;
   inset: 0;
+  z-index: 2;
   opacity: 0.16;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
@@ -379,6 +391,7 @@ h1 {
 .feed-scanlines {
   position: absolute;
   inset: 0;
+  z-index: 2;
   opacity: 0.35;
   mix-blend-mode: multiply;
   background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.55) 0 1px, transparent 1px 3px);
@@ -388,6 +401,7 @@ h1 {
 .feed-vignette {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background: radial-gradient(120% 100% at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.78) 100%);
   pointer-events: none;
 }
@@ -642,6 +656,54 @@ h1 {
   font-size: 11.5px;
   line-height: 1.6;
   color: var(--muted);
+}
+
+.feed-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 14px 13px;
+}
+
+.tool {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 7px 11px;
+  background: var(--yellow);
+  color: #0a0b0d;
+  border: 1px solid var(--yellow-2);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: filter 0.12s;
+}
+
+.tool:hover {
+  filter: brightness(1.08);
+}
+
+.tool-ghost {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--line-2);
+  font-weight: 600;
+}
+
+.tool-ghost:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.tool-note {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
 }
 
 .idle-body {

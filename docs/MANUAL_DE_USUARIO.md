@@ -30,39 +30,48 @@ Necesitás que el sistema esté corriendo. Hay dos formas:
 
 Si no sabés levantarlo en local, seguí la sección *Instalación y ejecución* del `README.md`.
 
-Verificación rápida: si el indicador arriba a la derecha dice `Backend: mismo dominio` (Vercel)
-o `Backend: localhost:8000` (local) y aparece la lista de escenarios, está todo bien.
+Verificación rápida: si en la barra de estado ves `SYS ONLINE` y en el manifiesto aparecen los activos, está todo bien.
 
 ---
 
 ## 3. La pantalla principal
 
-La interfaz tiene tres zonas:
+La interfaz imita una **consola de control room (SCADA)**:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  Encabezado: título + estado del backend                     │
+│  Franja de peligro                                           │
+│  Marca + título        SYS · MODE · TC · REC                 │
 ├───────────────────┬─────────────────────────────────────────┤
-│  Panel izquierdo  │  Panel derecho                          │
-│  · Escenarios     │  · Feed de inspección (activo)          │
-│  · Botón Ejecutar │  · Reporte HSE (detecciones, hallazgos) │
+│  Manifiesto de    │  Feed CAM · DRON/ROBOT (HUD + cajas)     │
+│  activos (01–06)  │  ─────────────────────────────────────  │
+│                   │  Reporte HSE (riesgo, 01/02/03)          │
+│  [ Ejecutar ]     │                                          │
 └───────────────────┴─────────────────────────────────────────┘
 ```
 
-- **Encabezado:** nombre del evento/sistema y a qué backend está conectado.
-- **Panel izquierdo (Escenarios):** lista de activos a inspeccionar. Hacé clic en uno para seleccionarlo.
-- **Panel derecho (Resultados):** feed del activo seleccionado y, tras inspeccionar, el reporte completo.
+- **Barra de estado (arriba a la derecha):**
+  - `SYS`: estado del sistema (`ONLINE`).
+  - `MODE`: `MOCK` (plantillas) o `LLM` (modelo de lenguaje), según el último reporte.
+  - `TC`: timecode UTC en vivo.
+  - `REC`: indicador rojo parpadeante.
+- **Manifiesto de activos (izquierda):** lista numerada de escenarios. El activo elegido se marca con una barra amarilla. Debajo está el botón **EJECUTAR INSPECCIÓN**.
+- **Consola (derecha):**
+  - **Feed CAM · DRON/ROBOT** con HUD: `REC`, `CH-01 EO/IR`, timecode, `SIM`, cruceta, esquinas de encuadre, grano/scanlines y cajas de detección.
+  - **Readout** debajo del feed: activo, ubicación y descripción.
+  - **Controles del feed:** `CARGAR VIDEO` reproduce un archivo local (no se sube al servidor) y `VIDEO DEMO` vuelve al clip de muestra.
+  - **Reporte HSE**: tarjeta de riesgo + secciones `01 Detecciones`, `02 Hallazgos`, `03 Acciones`.
 
 ---
 
 ## 4. Cómo ejecutar una inspección (paso a paso)
 
-1. **Elegí un escenario** en el panel izquierdo. El activo seleccionado se resalta en naranja.
-2. Revisá el **feed** del panel derecho: muestra activo, ubicación y descripción del caso.
-3. Hacé clic en **“Ejecutar inspección”**.
-   - El feed entra en modo **escaneo** (línea animada) y aparece “Procesando visión + IA…”.
-4. Esperá uno o dos segundos. Se despliega el **reporte HSE**.
-5. Leé de arriba a abajo: resumen y riesgo → detecciones → hallazgos → acciones.
+1. **Elegí un activo** en el manifiesto izquierdo. Se marca con barra amarilla.
+2. Revisá el **feed**: HUD con `REC`, timecode, cruceta y la lectura del activo debajo.
+3. Hacé clic en **EJECUTAR INSPECCIÓN**.
+   - Aparece un **haz de escaneo** y el cartel `ANALIZANDO FRAME…`.
+4. Esperá uno o dos segundos. Se dibujan las **cajas de detección** sobre el frame y se despliega el **reporte HSE**.
+5. Leé de arriba a abajo: riesgo → detecciones → hallazgos → acciones.
 6. Para inspeccionar otro activo, elegí otro escenario y repetí.
 
 ---
@@ -73,7 +82,7 @@ La interfaz tiene tres zonas:
 
 - **Título del activo:** qué se inspeccionó.
 - **Resumen:** texto generado (mock o LLM) con el contexto y el nivel de riesgo.
-- **Tarjeta de riesgo (derecha):** muestra el **nivel** y el **score 0–100** con color.
+- **Tarjeta de riesgo (derecha):** muestra `NIVEL DE RIESGO`, el nivel, el **score 0–100** y un **medidor segmentado** (10 barras) con color.
 
 | Nivel     | Score   | Color  | Interpretación                                     |
 | --------- | ------- | ------ | -------------------------------------------------- |
@@ -92,6 +101,8 @@ Cada tarjeta de detección muestra:
 - **Confianza:** porcentaje que indica qué tan seguro está el modelo.
 - **Evidencia:** la señal que sustenta la detección (ej. “Sensor CH4 en 52 %LEL”).
 
+> Las detecciones también se dibujan como **cajas sobre el feed**, con etiqueta y % de confianza; el color corresponde a la severidad.
+
 > Regla práctica: **severidad alta + confianza alta** = lo primero que mirás.
 
 ### 5.3 Hallazgos y acciones
@@ -100,7 +111,7 @@ Cada hallazgo trae:
 
 - **Título** y **severidad**;
 - **Descripción** del problema;
-- **Acción** recomendada (línea en naranja);
+- **Acción** recomendada (línea en amarillo);
 - **Referencia** normativa o procedimiento (ej. OSHA 1910.146, API 570).
 
 ### 5.4 Acciones recomendadas
@@ -109,8 +120,9 @@ Lista numerada y consolidada con los pasos a seguir, en orden sugerido.
 
 ### 5.5 Origen del reporte
 
-Al pie: **“Generado por: LLM”** si se usó un modelo de lenguaje, o **“modo mock”** si se usaron
-plantillas. Para la demo, ambos son válidos; el mock es más predecible.
+Al pie: **`FUENTE: LLM`** si se usó un modelo de lenguaje, o **`FUENTE: MOCK`** si se usaron
+plantillas. También aparece en `MODE` (arriba a la derecha) y en el panel-bar del reporte.
+Para la demo, ambos son válidos; el mock es más predecible.
 
 ---
 
@@ -130,9 +142,9 @@ plantillas. Para la demo, ambos son válidos; el mock es más predecible.
 ## 7. Guion sugerido para la demo (3 minutos)
 
 1. **Contexto (20 s):** “En Vaca Muerta una inspección manual expone gente y tarda. Este agente prioriza el riesgo.”
-2. **Escenario (20 s):** elegí *Fuga de gas en wellhead* y mostrá el feed.
-3. **Ejecución (30 s):** clic en “Ejecutar inspección”; dejá ver la animación de escaneo.
-4. **Resultado (60 s):** mostrá score de riesgo, detecciones con evidencia y confianza.
+2. **Escenario (20 s):** elegí *Fuga de gas en wellhead* y mostrá el feed con su HUD.
+3. **Ejecución (30 s):** clic en EJECUTAR INSPECCIÓN; dejá ver el haz de escaneo.
+4. **Resultado (60 s):** mostrá las cajas sobre el frame, el medidor de riesgo, detecciones con evidencia y confianza.
 5. **Acción (40 s):** leé una acción recomendada y su referencia normativa.
 6. **Cierre (30 s):** “Pasa de horas de revisión a segundos de priorización, sin exponer personal.”
 
@@ -148,6 +160,13 @@ No si está en modo mock. El backend y el frontend corren en local. El modo LLM 
 **¿Por qué dice “modo mock”?**
 Porque no hay una API key de LLM configurada (o el LLM falló). El reporte se arma con plantillas
 determinísticas. Es lo recomendado para una demo estable.
+
+**¿Por qué el feed dice “SIM”?**
+Porque el video es **simulado** para la demo: es una escena generada por CSS con HUD y las cajas se
+ubican en posiciones fijas. Con visión real, el frame y las cajas vendrían del modelo de detección.
+
+**¿Puedo usar mi propio video?**
+Sí: en el feed, `CARGAR VIDEO` abre un archivo local (MP4/WebM) y lo reproduce en el panel. No se sube al servidor, así que no tiene límite de tamaño de Vercel. `VIDEO DEMO` vuelve al clip de muestra. Las cajas siguen siendo simuladas por ahora.
 
 **¿Puedo subir una imagen real?**
 La API tiene un endpoint para eso (`/api/inspect/upload`), pero la interfaz actual todavía no lo expone.
@@ -165,7 +184,7 @@ No. Asiste y prioriza; la decisión y la validación final son humanas.
 
 | Problema                              | Causa probable                     | Solución                                                     |
 | ------------------------------------- | ---------------------------------- | ------------------------------------------------------------ |
-| “No se pudo conectar al backend”      | Backend apagado o URL incorrecta   | Levantá el backend y revisá `NEXT_PUBLIC_API_URL`.           |
+| “No se pudo conectar con la API”      | Backend apagado                    | Levantá uvicorn en `:8000` (local) o revisá el deploy en Vercel. |
 | No aparece ningún escenario           | Backend sin responder              | Verificá `/health` en el navegador o en `/docs`.             |
 | El botón no responde                  | Inspección en curso o sin escenario | Esperá a que termine y asegurate de tener un escenario elegido. |
 | La página queda en “Procesando…”      | Backend caído a mitad de request   | Revisá la consola del backend y reintentá.                   |
@@ -189,6 +208,9 @@ No. Asiste y prioriza; la decisión y la validación final son humanas.
 - **Score de riesgo:** número 0–100 que consolida las severidades detectadas.
 - **Mock:** modo simulado/determinístico, sin depender de un LLM.
 - **LLM:** modelo de lenguaje grande usado para redactar el resumen y las acciones.
+- **SIM:** feed simulado para la demo (no es video real).
+- **HUD:** capa de datos sobre el feed (REC, timecode, cruceta, cajas).
+- **bbox:** caja delimitadora de una detección (x, y, ancho, alto) para dibujarla sobre el frame.
 
 ---
 
